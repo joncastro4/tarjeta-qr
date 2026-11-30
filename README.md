@@ -56,7 +56,9 @@ npm run typecheck
 
 ## Despliegue (HTTPS)
 
-**Vercel** (configuración actual, en [vercel.json](vercel.json)): Vercel ejecuta `npm run build` y sirve `dist/`. `sw.js` y `manifest.json` se sirven con `Cache-Control: no-cache`, para que cada versión nueva llegue de inmediato. Para volver a desplegar:
+**Vercel** (configuración actual, en [vercel.json](vercel.json)): Vercel ejecuta `npm run build` y sirve `dist/`. `sw.js` y `manifest.json` se sirven con `Cache-Control: no-cache`, para que cada versión nueva llegue de inmediato.
+
+El repositorio está conectado a Vercel: **cada `git push` a `main` se despliega automáticamente** en https://tarjeta-qr-nine.vercel.app. Las demás ramas generan despliegues de vista previa. Para desplegar a mano sin hacer push:
 
 ```bash
 npx vercel deploy --prod
