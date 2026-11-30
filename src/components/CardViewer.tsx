@@ -88,7 +88,7 @@ export function CardViewer({ card, onCreateOwn }: { card: Card; onCreateOwn: () 
                 style={({ pressed }) => [styles.row, pressed && { backgroundColor: '#F0EDE6' }]}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowLabel}>{row.label.toUpperCase()}</Text>
+                  <Text style={styles.rowLabel}>{row.label}</Text>
                   <Text style={styles.rowValue} numberOfLines={1}>
                     {row.value}
                   </Text>
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -12,
     borderRadius: 12,
   },
-  rowLabel: { fontSize: 11, fontWeight: '700', color: MUTED, letterSpacing: 0.8 },
+  rowLabel: { fontSize: 13, fontWeight: '600', color: MUTED },
   rowValue: { fontSize: 17, color: INK, marginTop: 3 },
   chevron: { fontSize: 24, color: '#B5B5B5', marginLeft: 12 },
 

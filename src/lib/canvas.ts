@@ -177,11 +177,11 @@ export function renderCard(canvas: HTMLCanvasElement, card: Card, qr: QrMatrix |
 
   // Filas de contacto
   const rows: [string, string][] = [];
-  if (card.phone.trim()) rows.push(['TEL', card.phone.trim()]);
-  if (card.email.trim()) rows.push(['EMAIL', card.email.trim()]);
-  if (card.website.trim()) rows.push(['WEB', normalizeUrl(card.website).replace(/^https?:\/\//, '')]);
+  if (card.phone.trim()) rows.push(['Teléfono', card.phone.trim()]);
+  if (card.email.trim()) rows.push(['Correo', card.email.trim()]);
+  if (card.website.trim()) rows.push(['Sitio web', normalizeUrl(card.website).replace(/^https?:\/\//, '')]);
   for (const s of socialLinks(card)) {
-    rows.push([s.label.toUpperCase(), s.url.replace(/^https?:\/\/(www\.)?/, '')]);
+    rows.push([s.label, s.url.replace(/^https?:\/\/(www\.)?/, '')]);
   }
   const labelW = 210;
   for (const [label, value] of rows.slice(0, 6)) {

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Tarjeta QR · Presentación digital",
   "short_name": "Tarjeta QR",
-  "description": "Tu tarjeta de presentación con código QR (vCard). Funciona sin conexión y sin servidor.",
+  "description": "Tu tarjeta de presentación con código QR. Funciona sin conexión.",
   "lang": "es",
   "dir": "ltr",
   "start_url": "./",

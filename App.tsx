@@ -88,7 +88,7 @@ function OwnerApp() {
       })
       .catch(() => {
         setTab('edit');
-        showToast('No se pudo leer el almacenamiento local');
+        showToast('No se pudieron cargar tus datos');
       })
       .finally(() => setLoaded(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -197,14 +197,9 @@ function OwnerApp() {
                   </Text>
                 </View>
               </View>
-              {qrTooLong && <Text style={styles.warn}>Hay demasiados datos para un QR. Acorta algunos campos.</Text>}
+              {qrTooLong && <Text style={styles.warn}>Hay demasiados datos para el código. Acorta algunos campos.</Text>}
               {qr && qr.version > DENSE_QR_VERSION && (
-                <Text style={styles.warn}>El QR es muy denso (versión {qr.version}). Menos campos = escaneo más fácil.</Text>
-              )}
-              {qr && (
-                <Text style={styles.meta}>
-                  QR versión {qr.version} · {qr.size}×{qr.size} módulos · {qr.bytes} bytes
-                </Text>
+                <Text style={styles.warn}>El código está muy cargado. Quita algunos datos para escanearlo mejor.</Text>
               )}
 
               <Button label="Presentar QR" primary disabled={!ready} onPress={() => setPresenting(true)} />
@@ -234,14 +229,14 @@ function OwnerApp() {
               </Section>
 
               <Section title="Redes">
-                <Field label="LinkedIn" value={card.linkedin} onChangeText={(v) => update('linkedin', v)} autoCapitalize="none" placeholder="usuario o URL" />
+                <Field label="LinkedIn" value={card.linkedin} onChangeText={(v) => update('linkedin', v)} autoCapitalize="none" placeholder="usuario o enlace" />
                 <Field label="Instagram" value={card.instagram} onChangeText={(v) => update('instagram', v)} autoCapitalize="none" placeholder="@usuario" />
                 <Field label="GitHub" value={card.github} onChangeText={(v) => update('github', v)} autoCapitalize="none" placeholder="usuario" />
               </Section>
 
               <Text style={styles.saveState}>
                 {saveState === 'saving' && 'Guardando…'}
-                {saveState === 'saved' && '✓ Guardado en este dispositivo (IndexedDB)'}
+                {saveState === 'saved' && 'Guardado en este dispositivo'}
                 {saveState === 'error' && 'No se pudo guardar'}
               </Text>
 
@@ -341,7 +336,6 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 15, fontWeight: '600', color: MUTED },
   tabTextActive: { color: INK },
 
-  meta: { fontSize: 12, color: MUTED, marginTop: 8 },
   warn: { fontSize: 13, color: '#B3401F', marginTop: 8 },
 
   btn: { borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 12 },
@@ -368,7 +362,7 @@ const styles = StyleSheet.create({
   welcomeText: { fontSize: 14, color: MUTED, marginTop: 6, lineHeight: 20 },
 
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: MUTED, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 10 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: MUTED, marginBottom: 10 },
   field: { marginBottom: 12 },
   label: { fontSize: 13, fontWeight: '600', color: INK, marginBottom: 6 },
   input: {

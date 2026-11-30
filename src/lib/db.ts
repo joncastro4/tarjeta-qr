@@ -14,7 +14,7 @@ function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB no está disponible en este navegador.'));
+      reject(new Error('Este navegador no puede guardar la tarjeta.'));
       return;
     }
     // Sin versión: abre la versión actual (o crea la 1 si no existe).
@@ -40,7 +40,7 @@ function openDb(): Promise<IDBDatabase> {
       repair.onsuccess = () => resolve(repair.result);
       repair.onerror = () => reject(repair.error);
       // Otra pestaña tiene la base abierta: no esperar indefinidamente.
-      repair.onblocked = () => reject(new Error('IndexedDB bloqueada por otra pestaña.'));
+      repair.onblocked = () => reject(new Error('Cierra las otras pestañas de la tarjeta e inténtalo de nuevo.'));
     };
     request.onerror = () => reject(request.error);
   });
