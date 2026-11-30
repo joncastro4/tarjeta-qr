@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { initials } from '../lib/canvas';
 import { Card } from '../lib/types';
-import { normalizeUrl, socialLinks } from '../lib/vcard';
+import { normalizeUrl, socialLinks } from '../lib/links';
 
 const INK = '#111111';
 const MUTED = '#6B6B6B';

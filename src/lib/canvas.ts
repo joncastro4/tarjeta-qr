@@ -5,7 +5,7 @@
  */
 import { Card } from './types';
 import { QrMatrix } from './qr';
-import { normalizeUrl, socialLinks } from './vcard';
+import { normalizeUrl, socialLinks } from './links';
 
 export const CARD_W = 1080;
 export const CARD_H = 1920; // 9:16, ideal para compartir en chats e historias

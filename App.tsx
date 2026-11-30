@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -20,9 +20,9 @@ import { cardToPngBlob } from './src/lib/canvas';
 import { clearCard, loadCard, saveCard } from './src/lib/db';
 import { appBaseUrl, parseCardHash, qrCaption, qrPayload } from './src/lib/payload';
 import { createQr, DENSE_QR_VERSION } from './src/lib/qr';
-import { downloadBlob, shareCard, vcardBlob } from './src/lib/share';
+import { downloadBlob } from './src/lib/download';
 import { Card, EMPTY_CARD, hasContent } from './src/lib/types';
-import { fileSlug } from './src/lib/vcard';
+import { fileSlug } from './src/lib/links';
 
 type Tab = 'card' | 'edit';
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -73,7 +73,6 @@ function OwnerApp() {
   const [toast, setToast] = useState<string | null>(null);
   const { mode: installMode, install, dismiss: dismissInstall } = useInstallPrompt();
   const online = useOnlineStatus();
-  const pngRef = useRef<Blob | null>(null);
   const { width, height } = useWindowDimensions();
 
   // ── Carga inicial desde IndexedDB ────────────────────────────────────────
@@ -112,17 +111,6 @@ function OwnerApp() {
   const caption = qrCaption(online);
   const qr = useMemo(() => createQr(payload), [payload]);
 
-  // ── PNG pregenerado: navigator.share debe llamarse dentro del gesto del
-  //    usuario (Safari lo exige), así que no podemos esperar a generarlo al tocar.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      cardToPngBlob(card, qr, caption)
-        .then((blob) => (pngRef.current = blob))
-        .catch(() => (pngRef.current = null));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [card, qr, caption]);
-
   const update = useCallback(<K extends keyof Card>(key: K, value: Card[K]) => {
     setCard((c) => ({ ...c, [key]: value, updatedAt: Date.now() }));
   }, []);
@@ -132,19 +120,13 @@ function OwnerApp() {
     setTimeout(() => setToast((m) => (m === message ? null : m)), 2600);
   }
 
-  async function onShare() {
-    const png = pngRef.current ?? (await cardToPngBlob(card, qr, caption));
-    const result = await shareCard(card, png);
-    if (result === 'shared') showToast('Tarjeta compartida');
-    if (result === 'unsupported') {
-      downloadBlob(vcardBlob(card), `${fileSlug(card)}.vcf`);
-      showToast('Tu navegador no permite compartir: se descargó el .vcf');
-    }
-  }
-
   async function onDownloadPng() {
-    const png = pngRef.current ?? (await cardToPngBlob(card, qr, caption));
-    downloadBlob(png, `${fileSlug(card)}.png`);
+    try {
+      const png = await cardToPngBlob(card, qr, caption);
+      downloadBlob(png, `${fileSlug(card)}.png`);
+    } catch {
+      showToast('No se pudo generar la imagen');
+    }
   }
 
   async function onReset() {
@@ -215,15 +197,7 @@ function OwnerApp() {
               )}
 
               <Button label="Presentar QR" primary disabled={!ready} onPress={() => setPresenting(true)} />
-              <View style={styles.row}>
-                <Button label="Compartir" disabled={!ready} onPress={onShare} style={{ flex: 1 }} />
-                <Button label="Imagen PNG" disabled={!ready} onPress={onDownloadPng} style={{ flex: 1 }} />
-              </View>
-              <Button
-                label="Descargar contacto (.vcf)"
-                disabled={!hasContent(card)}
-                onPress={() => downloadBlob(vcardBlob(card), `${fileSlug(card)}.vcf`)}
-              />
+              <Button label="Descargar imagen" disabled={!ready} onPress={onDownloadPng} />
             </View>
           ) : (
             <View>
@@ -359,7 +333,6 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: MUTED, marginTop: 8 },
   warn: { fontSize: 13, color: '#B3401F', marginTop: 8 },
 
-  row: { flexDirection: 'row', gap: 12 },
   btn: { borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 12 },
   btnPrimary: { backgroundColor: INK },
   btnSecondary: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDD8CC' },

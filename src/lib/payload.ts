@@ -9,7 +9,7 @@
  *    ofrece copiar el texto (no es una vCard, así que no aparece "Agregar contacto").
  */
 import { Card, CardField, EMPTY_CARD, hasContent } from './types';
-import { normalizeUrl, socialLinks } from './vcard';
+import { normalizeUrl, socialLinks } from './links';
 
 /** Claves cortas en la URL para que el QR sea lo menos denso posible. */
 const URL_KEYS: Record<string, CardField> = {
