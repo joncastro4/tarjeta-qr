@@ -1,3 +1,4 @@
+<!--
 # Tarjeta QR · Presentación digital (PWA)
 
 Proyecto final, opción **5: "Tarjeta de Presentación Digital e Intercambio QR sin Red"**.
@@ -86,3 +87,4 @@ El manifest, el SW y los íconos usan rutas relativas, así que funcionan igual 
 | Hardware | Solo usa APIs web estándar (Canvas, Web Share, IndexedDB). No necesita NFC ni biometría. |
 | Persistencia | IndexedDB y Cache Storage bastan para una sola tarjeta. |
 | Distribución | Una URL: se comparte la app igual que la tarjeta. |
+-->
