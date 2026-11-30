@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -20,7 +20,7 @@ import { cardToPngBlob } from './src/lib/canvas';
 import { clearCard, loadCard, saveCard } from './src/lib/db';
 import { appBaseUrl, parseCardHash, qrCaption, qrPayload } from './src/lib/payload';
 import { createQr, DENSE_QR_VERSION } from './src/lib/qr';
-import { downloadBlob } from './src/lib/download';
+import { saveImage } from './src/lib/download';
 import { Card, EMPTY_CARD, hasContent } from './src/lib/types';
 import { fileSlug } from './src/lib/links';
 
@@ -74,6 +74,7 @@ function OwnerApp() {
   const { mode: installMode, install, dismiss: dismissInstall } = useInstallPrompt();
   const online = useOnlineStatus();
   const { width, height } = useWindowDimensions();
+  const pngRef = useRef<Blob | null>(null);
 
   // ── Carga inicial desde IndexedDB ────────────────────────────────────────
   useEffect(() => {
@@ -111,6 +112,17 @@ function OwnerApp() {
   const caption = qrCaption(online);
   const qr = useMemo(() => createQr(payload), [payload]);
 
+  // ── PNG pregenerado: Safari (iOS) solo abre el menú de compartir si
+  //    navigator.share se llama justo al tocar, sin esperar a generar la imagen.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      cardToPngBlob(card, qr, caption)
+        .then((blob) => (pngRef.current = blob))
+        .catch(() => (pngRef.current = null));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [card, qr, caption]);
+
   const update = useCallback(<K extends keyof Card>(key: K, value: Card[K]) => {
     setCard((c) => ({ ...c, [key]: value, updatedAt: Date.now() }));
   }, []);
@@ -122,8 +134,8 @@ function OwnerApp() {
 
   async function onDownloadPng() {
     try {
-      const png = await cardToPngBlob(card, qr, caption);
-      downloadBlob(png, `${fileSlug(card)}.png`);
+      const png = pngRef.current ?? (await cardToPngBlob(card, qr, caption));
+      await saveImage(png, `${fileSlug(card)}.png`);
     } catch {
       showToast('No se pudo generar la imagen');
     }

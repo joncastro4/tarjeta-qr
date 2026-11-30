@@ -25,7 +25,7 @@ No hay backend: en la versión con conexión, los datos viajan **dentro de la UR
 |---|---|
 | Canvas | [src/lib/canvas.ts](src/lib/canvas.ts): dibuja el QR módulo a módulo y la tarjeta completa (1080×1920): avatar con iniciales, ajuste de texto y sombras, en blanco y negro. La vista previa se actualiza en vivo y la misma función genera el PNG. |
 | Generación del QR | [src/lib/qr.ts](src/lib/qr.ts): `qrcode-generator` (MIT) solo calcula la matriz. Va empaquetada en el bundle, sin CDN. El texto se convierte a UTF-8 para que la ñ y los acentos se lean bien. |
-| Descargar imagen | [src/lib/download.ts](src/lib/download.ts): el PNG de la tarjeta, generado con Canvas, se descarga mediante un Blob URL. |
+| Web Share API | [src/lib/download.ts](src/lib/download.ts): en teléfonos, el botón "Descargar imagen" abre el menú nativo de compartir (`navigator.share`) con el PNG de la tarjeta, comprobando antes con `navigator.canShare`. En computadora, o si el navegador no puede compartir archivos, descarga el PNG con un Blob URL. |
 | Funcionamiento autónomo | Service Worker con precaché de todo el App Shell. No usa fuentes externas ni CDNs. |
 | UI minimalista | Vista previa en Canvas, modo **Presentar** (QR a pantalla completa) y paleta en blanco y negro. |
 
@@ -86,6 +86,6 @@ El manifest, el SW y los íconos usan rutas relativas, así que funcionan igual 
 | Dimensión | Esta PWA |
 |---|---|
 | Ejecución | Motor del navegador. No requiere tienda ni compilación nativa. |
-| Hardware | Solo usa APIs web estándar (Canvas, IndexedDB, Blob URLs). No necesita NFC ni biometría. |
+| Hardware | Solo usa APIs web estándar (Canvas, Web Share, IndexedDB). No necesita NFC ni biometría. |
 | Persistencia | IndexedDB y Cache Storage bastan para una sola tarjeta. |
 | Distribución | Una URL: se comparte la app igual que la tarjeta. |
