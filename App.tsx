@@ -18,7 +18,7 @@ import { useInstallPrompt } from './src/hooks/useInstallPrompt';
 import { useOnlineStatus } from './src/hooks/useOnlineStatus';
 import { cardToPngBlob } from './src/lib/canvas';
 import { clearCard, loadCard, saveCard } from './src/lib/db';
-import { appBaseUrl, parseCardHash, QR_CAPTION, qrPayload } from './src/lib/payload';
+import { appBaseUrl, parseCardHash, qrCaption, qrPayload } from './src/lib/payload';
 import { createQr, DENSE_QR_VERSION } from './src/lib/qr';
 import { saveImage } from './src/lib/download';
 import { Card, EMPTY_CARD, hasContent } from './src/lib/types';
@@ -106,9 +106,10 @@ function OwnerApp() {
     return () => clearTimeout(t);
   }, [card, loaded]);
 
-  // ── El QR siempre es la URL de la tarjeta, también sin conexión de quien lo muestra.
-  const payload = qrPayload(card);
-  const caption = QR_CAPTION;
+  // ── QR según la conexión: con red → URL de la tarjeta web; sin red → datos
+  //    como texto para copiar. Solo se recalcula cuando cambia el contenido codificado.
+  const payload = qrPayload(card, online);
+  const caption = qrCaption(online);
   const qr = useMemo(() => createQr(payload), [payload]);
 
   // ── PNG pregenerado: Safari (iOS) solo abre el menú de compartir si
@@ -185,7 +186,7 @@ function OwnerApp() {
             <View>
               <CardCanvas card={card} qr={qr} caption={caption} />
 
-              {/* El QR no cambia con la red. Sin conexión, quien escanea igual necesita internet para abrir el enlace. */}
+              {/* Modo del QR: automático según la conexión */}
               <View style={styles.mode} accessibilityLiveRegion="polite">
                 <View style={[styles.modeDot, { backgroundColor: online ? '#0F9D58' : '#9A9A9A' }]} />
                 <View style={{ flex: 1 }}>
@@ -193,7 +194,7 @@ function OwnerApp() {
                   <Text style={styles.modeText}>
                     {online
                       ? 'El QR abre tu tarjeta en la web para quien lo escanee.'
-                      : 'El QR sigue abriendo tu tarjeta en la web. Quien lo escanee necesita internet.'}
+                      : 'El QR contiene tus datos como texto para que los copien, sin internet.'}
                   </Text>
                 </View>
               </View>

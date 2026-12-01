@@ -5,15 +5,20 @@ Proyecto final, opción **5: "Tarjeta de Presentación Digital e Intercambio QR 
 
 **App desplegada (HTTPS):** https://tarjeta-qr-nine.vercel.app
 
-PWA hecha con **Expo (React Native Web)**. El usuario configura su tarjeta de contacto y la app genera un **código QR dibujado en HTML5 Canvas**. El QR siempre es un enlace a la tarjeta, también si quien lo muestra no tiene internet. Una vez cargada, la app funciona **sin conexión y sin servidor**, y los datos solo se guardan en el dispositivo (IndexedDB).
+PWA hecha con **Expo (React Native Web)**. El usuario configura su tarjeta de contacto y la app genera un **código QR dibujado en HTML5 Canvas**. El contenido del QR cambia solo según la conexión (ver abajo). Una vez cargada, la app funciona **sin conexión y sin servidor**, y los datos solo se guardan en el dispositivo (IndexedDB).
 
 ## Cómo funciona el QR
 
-El código contiene una sola URL de esta misma app, con los datos en el fragmento: `https://<app>/#v=1&n=...&t=...`. Quien lo escanea abre la tarjeta en la web: el teléfono, el correo y los enlaces se pueden tocar.
+La app detecta la conexión (`navigator.onLine` y los eventos `online`/`offline`) y cambia el QR sola, sin que el usuario elija:
 
-Esa URL se arma en el teléfono con los datos ya guardados, así que **no hace falta conexión para generarla ni para mostrarla**. Quien escanea sí necesita internet para abrir la página. El QR no incluye otros enlaces (Instagram, LinkedIn, el sitio): si el texto llevara esas URLs sueltas, la cámara abriría la red social en lugar de la tarjeta.
+| Estado | Qué contiene el QR | Qué ve quien lo escanea |
+|---|---|---|
+| **Con conexión** | Una URL de esta misma app con los datos en el fragmento: `https://<app>/#v=1&n=...&t=...` | Una página web con la tarjeta completa. El teléfono, el correo y los enlaces se pueden tocar. |
+| **Sin conexión** | Los datos como texto plano, una línea por dato | El texto, para copiarlo. Quien escanea no necesita internet. No es una vCard, así que no aparece "Agregar contacto". |
 
-No hay backend: los datos viajan **dentro de la URL**. El fragmento (`#...`) nunca se envía al servidor de hosting, y la página pública ([src/components/CardViewer.tsx](src/components/CardViewer.tsx)) es de solo lectura: no guarda nada en el dispositivo de quien la visita. La lógica está en [src/lib/payload.ts](src/lib/payload.ts).
+En el texto sin conexión, el sitio web y las redes se escriben sin `https://` (por ejemplo `Web: example.com`). Así la cámara no ofrece abrir una red social en lugar de mostrar el texto.
+
+No hay backend: con conexión, los datos viajan **dentro de la URL**. El fragmento (`#...`) nunca se envía al servidor de hosting, y la página pública ([src/components/CardViewer.tsx](src/components/CardViewer.tsx)) es de solo lectura: no guarda nada en el dispositivo de quien la visita. La lógica está en [src/lib/payload.ts](src/lib/payload.ts).
 
 > La URL del QR usa la dirección desde donde se abrió la app. Para que funcione en el teléfono de otra persona, la app debe estar desplegada (no en `localhost`).
 

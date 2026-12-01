@@ -8,11 +8,15 @@ export function normalizeUrl(value: string): string {
   return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
-/** Acepta usuario (@juan) o URL completa y devuelve la URL del perfil. */
+/**
+ * Acepta usuario (@juan, juan.perez) o URL (https://…, instagram.com/juan) y
+ * devuelve la URL del perfil. Solo se trata como URL si lleva protocolo o "/":
+ * un usuario con punto (@jose.pm) no es un dominio.
+ */
 function socialUrl(value: string, base: string): string {
   const v = value.trim();
   if (!v) return '';
-  if (/^https?:\/\//i.test(v) || v.includes('.')) return normalizeUrl(v);
+  if (/^https?:\/\//i.test(v) || v.includes('/')) return normalizeUrl(v);
   return `${base}${v.replace(/^@/, '')}`;
 }
 
